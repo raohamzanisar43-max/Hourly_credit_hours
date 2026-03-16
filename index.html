@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hourly Calls Performance Tracker</title>
+    <script src="script.js" defer></script>
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --white: #ffffff;
+            --primary: #2563eb;
+            --border: #dbe0e6;
+            --text-dark: #1f2933;
+            --text-muted: #64748b;
+            --highlight: #eaf1ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+        }
+
+        h1 {
+            margin: 0 0 24px;
+            font-size: 28px;
+            letter-spacing: 0.4px;
+        }
+
+        .table-card {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 22px 40px -30px rgba(15, 23, 42, 0.6);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .table-card h2 {
+            margin: 0 0 16px;
+            font-size: 22px;
+            letter-spacing: 0.6px;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px -26px rgba(15, 23, 42, 0.45);
+        }
+
+        .stats-table th,
+        .stats-table td {
+            border: 1px solid var(--border);
+            padding: 12px 10px;
+            text-align: center;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .stats-table thead th {
+            background: var(--highlight);
+            font-weight: 600;
+        }
+
+        .stats-table thead tr:first-child th {
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .stats-table .time-range {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .stats-table .partner-col,
+        .stats-table .partner-cell {
+            text-align: left;
+            padding-left: 16px;
+        }
+
+        .stats-table .partner-cell {
+            font-weight: 600;
+            background: #f8fafc;
+        }
+
+        .stats-table tbody tr:nth-child(even) td:not(.partner-cell) {
+            background: #fbfdff;
+        }
+
+        .stats-table tfoot th,
+        .stats-table tfoot td {
+            background: #eef3ff;
+            font-weight: 600;
+        }
+
+        .table-note {
+            margin: 0 0 16px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .cell-editor {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .cell-editor input {
+            width: 56px;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            font: inherit;
+            text-align: center;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cell-editor input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+            outline: none;
+        }
+
+        .cell-editor span {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+            }
+
+            .stats-table th,
+            .stats-table td {
+                padding: 10px 6px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>calls_stats_summery_with_totals</h1>
+
+<section class="table-card" aria-labelledby="summaryTableTitle">
+    <h2 id="summaryTableTitle">Performance snapshot</h2>
+    <table class="stats-table compact" id="summaryTable">
+        <thead>
+            <tr>
+                <th colspan="11">calls_stats_summery_with_totals</th>
+            </tr>
+            <tr>
+                <th>Partner</th>
+                <th>D26 SQ</th>
+                <th>D27 (1) C S</th>
+                <th>D30</th>
+                <th>D31</th>
+                <th>D6 NEW CPA</th>
+                <th>D6 Onshore</th>
+                <th>D6 Onshore 2</th>
+                <th>SM</th>
+                <th>T1</th>
+                <th>T2</th>
+            </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+        <tfoot>
+            <tr>
+                <th scope="row">Total</th>
+                <td id="summary-total-d26sq"></td>
+                <td id="summary-total-d27cs"></td>
+                <td id="summary-total-d30"></td>
+                <td id="summary-total-d31"></td>
+                <td id="summary-total-d6newcpa"></td>
+                <td id="summary-total-d6onshore"></td>
+                <td id="summary-total-d6onshore2"></td>
+                <td id="summary-total-sm"></td>
+                <td id="summary-total-t1"></td>
+                <td id="summary-total-t2"></td>
+            </tr>
+        </tfoot>
+    </table>
+</section>
+
+<section class="table-card" aria-labelledby="detailedTableTitle">
+    <h2 id="detailedTableTitle">Hourly tracking</h2>
+    <p class="table-note">Enter hourly results directly in the table. Totals update automatically in both the hourly and performance summaries.</p>
+
+    <table class="stats-table" id="detailTable">
+        <thead>
+            <tr>
+                <th>Partner</th>
+                <th>D26 SQ</th>
+                <th>D27 (1) C S</th>
+                <th>D30</th>
+                <th>D31</th>
+                <th>D6 NEW CPA</th>
+                <th>D6 Onshore</th>
+                <th>D6 NEW CPA IJP</th>
+                <th>SM</th>
+                <th>SM(2)</th>
+                <th>SM(3)</th>
+                <th>SM 2</th>
+                <th>T1</th>
+                <th>T2</th>
+                <th>D6 Onshore 2</th>
+            </tr>
+        </thead>
+        <tbody id="dataRows"></tbody>
+        <tfoot>
+            <tr>
+                <th scope="row">Total</th>
+                <td id="total-d26sq">0/0</td>
+                <td id="total-d27cs">0/0</td>
+                <td id="total-d30">0/0</td>
+                <td id="total-d31">0/0</td>
+                <td id="total-d6newcpa">0/0</td>
+                <td id="total-d6onshore">0/0</td>
+                <td id="total-d6newcpaijp">0/0</td>
+                <td id="total-sm">0/0</td>
+                <td id="total-sm2">0/0</td>
+                <td id="total-sm3">0/0</td>
+                <td id="total-sm-alt">0/0</td>
+                <td id="total-t1">0/0</td>
+                <td id="total-t2">0/0</td>
+                <td id="total-d6onshore2">0/0</td>
+            </tr>
+        </tfoot>
+    </table>
+</section>
+</body>
+</html>
